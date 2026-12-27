@@ -41,7 +41,7 @@ const restaurantView = (r: Row, user: User) => ({
   travel_minutes: travelMinutes(r as any, user),
 });
 
-export async function searchRestaurants(db: DB, user: User, a: SearchArgs = {}) {
+export async function searchRestaurants(db: DB, user: User, a: SearchArgs = {}, perVenue = 4) {
   const c = constraintsFor(user, a);
   if (a.veg_only) c.diets.push('veg');
   const rows = await db.query(
@@ -68,7 +68,7 @@ export async function searchRestaurants(db: DB, user: User, a: SearchArgs = {}) 
     .sort((x, y) => y.info.rating - x.info.rating || x.info.travel_minutes - y.info.travel_minutes)
     .slice(0, a.limit ?? 5)
     .map(({ info, dishes }) => {
-      const top = dishes.sort((x, y) => y.rating - x.rating || x.price - y.price).slice(0, 4);
+      const top = dishes.sort((x, y) => y.rating - x.rating || x.price - y.price).slice(0, perVenue);
       return {
         ...info,
         matching_dishes: top.map((d) => ({ ...dishView(d), eta_minutes: d.prep_minutes + info.travel_minutes })),

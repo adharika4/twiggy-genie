@@ -111,6 +111,9 @@ export function createApp(db: DB, llm: Llm | null) {
   api.get('/me', (_req, res) => { res.json({ user: me(res) }); });
   api.put('/me', async (req, res) => { res.json({ user: await auth.updateProfile(db, me(res).id, req.body) }); });
   api.post('/me/mcp-token', async (_req, res) => { res.json({ token: await auth.issueToken(db, me(res).id) }); });
+  api.get('/discover', async (_req, res) => {
+    res.json(await shop.searchRestaurants(db, me(res), {limit: 20}, 25));
+  });
   api.get('/restaurants', async (req, res) => { res.json(await shop.searchRestaurants(db, me(res), SearchQuery.parse(req.query))); });
   api.get('/restaurants/:id/menu', async (req, res) => { res.json(await shop.getMenu(db, me(res), String(req.params.id))); });
   api.get('/cart', async (_req, res) => { res.json(await shop.viewCart(db, me(res))); });
@@ -135,13 +138,13 @@ export function createApp(db: DB, llm: Llm | null) {
   // ---- Genie ----
   const busy = new Set<string>(); // one turn at a time per user, so a double "yes" cannot race
   api.post('/chat', limit(60, 60_000), async (req, res) => {
-    const { message } = z.object({ message: z.string().trim().min(1).max(1000) }).parse(req.body);
+    const { message, selection } = z.object({ selection: z.string().max(64).optional(), message: z.string().trim().min(1).max(1000) }).parse(req.body);
     const user = me(res);
     if (busy.has(user.id)) throw new AppError('BUSY', 'Still working on your last message.', 429);
     busy.add(user.id);
     const emit = sse(res);
     try {
-      await runTurn(db, llm, user, message, emit);
+      await runTurn(db, llm, user, message, emit, selection);
     } catch (e) {
       console.error(e);
       emit('error', { message: 'Something went wrong. Please try again.' });

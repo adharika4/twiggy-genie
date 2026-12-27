@@ -51,3 +51,7 @@ The model decides: act when there is a dish, cuisine or clear need; ask one ques
 - **In-memory rate limits**, adequate for a demo.
 
 Without GEMINI_API_KEY or on an initial provider failure before any text or tools, src/local.ts chooses a search and cart edit through the same MCP client. Both planners share preview and confirmation code. The local planner does not use past orders.
+
+## Menu discovery
+
+GET /api/discover returns open restaurants and their profile-filtered dishes using the same commerce search as MCP. The browser filters those results and stores favorite dish IDs per user in local storage. A selection goes through the authenticated chat route and the MCP add and preview tools. The model cannot change the selected dish.

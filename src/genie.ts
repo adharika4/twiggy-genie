@@ -76,7 +76,7 @@ How to act:
 
 export interface TurnStats { toolCalls: { name: string; args: any; ok: boolean }[]; inputTokens: number; outputTokens: number; llmCalls: number }
 
-export async function runTurn(db: DB, llm: Llm | null, user: User, message: string, emit: Emit): Promise<TurnStats> {
+export async function runTurn(db: DB, llm: Llm | null, user: User, message: string, emit: Emit, selection?: string): Promise<TurnStats> {
   const stats: TurnStats = { toolCalls: [], inputTokens: 0, outputTokens: 0, llmCalls: 0 };
   const state = await loadState(db, user.id);
 
@@ -181,7 +181,12 @@ export async function runTurn(db: DB, llm: Llm | null, user: User, message: stri
       else cartChanged = true;
     }
   };
-  if (!llm) await runLocal();
+  if (selection) {
+    // A menu pick names an exact item. Never let a model substitute a different dish.
+    const edit = await call('add_to_cart', enforce('add_to_cart', { dish_id: selection, quantity: 1 }));
+    if (edit.ok) cartChanged = true;
+    else say(edit.data.error.message);
+  } else if (!llm) await runLocal();
   else try {
     for (let step = 0; step < 8; step++) {
       const turn = await llm.generate({ system, contents: state.history, tools, onText: say });

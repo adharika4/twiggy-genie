@@ -108,3 +108,55 @@ dialog::backdrop {background:#112f2677}
  #composer {gap:2px}
  #text {font-size:16px}
 }
+
+/* Menu photographs and discovery */
+.foodPhoto {display:block;flex:none;background:center/cover no-repeat;border-radius:12px;aspect-ratio:1}
+#chips {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 0}
+#chips .pick {display:grid;grid-template-columns:58px 1fr;align-items:center;text-align:left;padding:6px;gap:0 9px;background:#fffcf5;white-space:normal;color:var(--ink);border-radius:16px;font-size:13px}
+#chips .pick:hover {background:#fff1d8}
+.pick .foodPhoto {grid-row:span 2;width:58px}
+.pick span:last-child {color:var(--accent);font-size:12px}
+.row .foodPhoto {width:42px}
+.row {align-items:center}
+.row span:nth-child(2) {flex:1}
+progress {accent-color:var(--leaf);width:100%;height:9px}
+#explore {width:min(1060px,96vw);height:90dvh;background:#faf9f2;padding:24px;border-radius:24px;color:var(--ink)}
+.bar,.filters {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.filters {flex-wrap:wrap}
+.filters input {flex:1 1 210px}
+.filters select {width:auto}
+#explore button {font-size:14px;padding:9px 12px}
+#explore [aria-pressed=true],#compare:enabled {background:var(--ink);color:white;border-color:var(--ink)}
+#explore #lucky {color:#7c3806;background:#ffe7a8;border-color:#edce84}
+#gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dish {background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;gap:7px;padding:0 16px 16px;position:relative}
+.dish .foodPhoto {width:calc(100% + 32px);margin:0 -16px 8px;aspect-ratio:1.8;border-radius:0}
+.dish strong {font-size:18px;line-height:1.25}
+#explore .heart {position:absolute;top:12px;right:12px;border:none;border-radius:50%;font-size:24px;padding:0;width:38px;height:38px;box-shadow:0 1px 10px #0003}
+#explore .heart[aria-pressed=true] {color:var(--accent);background:white}
+.facts {font-size:14px;color:var(--leaf);font-weight:600}
+.dish .bar:last-child {margin-top:auto;padding-top:10px}
+.more {grid-column:1/-1}
+@media(max-width:1050px){
+ #gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #chips {display:flex;flex-wrap:nowrap;overflow:auto}
+ #chips .pick {min-width:185px}
+}
+@media(max-width:680px){
+ header nav button {font-size:13px;padding:7px 2px}
+ #explore {padding:14px;height:94dvh}
+ #gallery {grid-template-columns:1fr}
+ .filters select {flex:1}
+ #explore button {padding:8px;font-size:13px}
+ .filters {justify-content:flex-start}
+ #chips .pick {min-width:180px}
+}
+.dish .foodPhoto {--slice0:6.4516%;--slice1:35.4839%;--slice2:64.5161%;--slice3:93.5484%}
+@media(min-height:660px) {
+ #chat:has(#log > .msg.model:only-child) #log {flex:0 0 auto;max-height:90px}
+ #chat:has(#log > .msg.model:only-child) #chips:not(:empty) {margin:auto 0;align-items:stretch;padding:8px 2px 16px}
+ #chat:has(#log > .msg.model:only-child) #chips .pick {display:flex;flex-direction:column;align-items:start;gap:5px;overflow:hidden;padding:0 0 12px;font-size:15px}
+ #chat:has(#log > .msg.model:only-child) .pick .foodPhoto {width:100%;aspect-ratio:1.8;border-radius:0;margin-bottom:5px;--slice0:6.4516%;--slice1:35.4839%;--slice2:64.5161%;--slice3:93.5484%}
+ #chat:has(#log > .msg.model:only-child) .pick :is(strong,span:last-child) {padding:0 12px}
+ #chat:has(#log > .msg.model:only-child) .pick span:last-child {font-size:14px;margin-top:auto}
+}

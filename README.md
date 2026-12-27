@@ -4,7 +4,20 @@ Find a meal, change your mind and track your order in one conversation. Genie se
 
 **[Open Twiggy Genie](https://twiggy-genie-5gpk.onrender.com)** · [Architecture](ARCHITECTURE.md) · [Evaluation report](EVALS.md) · [Mobile view](docs/mobile.png)
 
-![Genie showing a two-serving order preview, tool calls and cart](docs/chat.png)
+![Personalized dish recommendations in Genie](docs/home.png)
+
+## Explore the menu
+
+Search by dish, restaurant or cuisine. Sort by rating, price, arrival time or spice level. Use **In budget** and **≤ 30 min** together for a quick meal.
+
+![Explore with menu photos, filters, ratings, allergens and price](docs/explore.png)
+
+- **Compare** two or three dishes side by side.
+- **Save** a favorite with the heart. [Saved dishes](docs/saved.png) stay in this browser for your account.
+- **Surprise me** chooses a random item from the filtered results and adds it for review.
+- Check your remaining budget in the cart. Picks use the exact dish ID and still require checkout confirmation.
+
+The AI-generated food images illustrate 46 dishes. Portions and ingredients may differ. Refer to the menu and allergen information.
 
 ## Try an order
 
@@ -76,7 +89,7 @@ Open http://localhost:3000. Run `npm run typecheck`, `npm test` and `npm run eva
 
 ## Test results
 
-12 automated tests passed. The local planner completed **35 of 40** sample intents with **0 measured constraint violations**, 3.2 traced tool calls on average, 0.1 s median first-turn latency, 0.3 s p95 and $0 model cost. Five cases produced no matching cart, including a request for a restaurant missing from the catalogue. These results cover the local planner. Gemini is tested separately. [All 40 cases](EVALS.md)
+13 automated tests passed. The local planner completed **35 of 40** sample intents with **0 measured constraint violations**, 3.2 traced tool calls on average, 0.1 s median first-turn latency, 0.3 s p95 and $0 model cost. Five cases produced no matching cart, including a request for a restaurant missing from the catalogue. These results cover the local planner. Gemini is tested separately. [All 40 cases](EVALS.md)
 
 ## AI usage
 

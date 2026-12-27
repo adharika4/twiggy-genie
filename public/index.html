@@ -30,7 +30,7 @@
     <strong>Twiggy <span>Genie</span></strong>
     <span id="who"></span>
     <nav>
-      <button id="profileBtn">Profile</button>
+      <button id="browse" class="primary">Explore</button><button id="profileBtn">Profile</button>
       <button id="resetBtn">New chat</button>
       <button id="logoutBtn">Log out</button>
     </nav>
@@ -55,6 +55,20 @@
       <div id="orders"></div>
     </aside>
   </main>
+  <dialog id="explore" aria-labelledby="exploreTitle">
+    <div class="bar"><h1 id="exploreTitle">Explore the menu</h1><button id="dismiss" aria-label="Close menu">✕</button></div>
+    <p class="muted" id="scope"></p>
+    <div class="filters">
+      <input type="search" id="find" aria-label="Search menu" placeholder="Dish, cuisine or restaurant">
+      <select id="sort" aria-label="Sort dishes"><option value="rating">Top rated</option><option value="price">Lowest price</option><option value="eta_minutes">Fastest</option><option value="spice_level">Mildest</option></select>
+      <button id="saved" aria-pressed="false">♡ Saved</button>
+      <button id="quick" aria-pressed="false">≤ 30 min</button>
+      <button id="cap" aria-pressed="true">In budget</button>
+      <button id="lucky">✦ Surprise me</button>
+    </div>
+    <div class="bar"><p id="matches" aria-live="polite"></p><button id="compare">Compare (0)</button></div>
+    <div id="gallery"></div>
+  </dialog>
   <dialog id="profile">
     <form id="profileForm" method="dialog"><h2>Profile</h2><div id="profileFields"></div>
       <p class="error" id="profileError"></p>
@@ -67,6 +81,7 @@
     <code id="mcpToken"></code>
   </dialog>
 </div>
+<script src="/food.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

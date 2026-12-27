@@ -49,3 +49,26 @@ test('provider failure before any tool call uses the menu without placing an ord
     assert.doesNotMatch(await say(app.base, token, 'yes'), /Order placed/);
   } finally { await app.stop(); }
 });
+
+test('Explore filters by profile and previews the exact selection without a model', async () => {
+  const app = await start(scripted([]));
+  try {
+    const token = await app.token({ city:'Bengaluru', diet:'veg', allergens:['peanut'] });
+    const headers = { authorization:'Bearer '+token, 'content-type':'application/json' };
+    const read = async (path:string) => (await fetch(app.base+'/api/'+path,{headers})).json();
+    const {restaurants} = await read('discover');
+    for (const r of restaurants) {
+      assert.equal(r.is_open,true);
+      assert.equal(r.city,'Bengaluru');
+      for (const d of r.matching_dishes) {
+        assert.equal(d.veg_type,'veg');
+        assert.ok(!d.allergens.includes('peanut'));
+      }
+    }
+    const selection = restaurants[0].matching_dishes[0].dish_id;
+    const res = await fetch(app.base+'/api/chat',{method:'POST',headers,body:JSON.stringify({selection,message:'Add this dish'})});
+    assert.match(await res.text(),/Order preview/);
+    assert.equal((await read('cart')).items[0].dish_id,selection);
+    assert.equal((await read('orders')).orders.length,0);
+  } finally { await app.stop(); }
+});

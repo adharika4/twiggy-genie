@@ -82,7 +82,7 @@ function renderCart(c) {
   box.append(el('p', 'muted', `${c.restaurant_name} · about ${c.eta_minutes} min`));
   for (const i of c.items) {
     const row = el('div', 'row');
-    row.append(el('span', '', `${i.quantity} × ${i.name}`), el('span', '', money(i.line_total)));
+    row.append(foodPhoto(i.name), el('span', '', `${i.quantity} × ${i.name}`), el('span', '', money(i.line_total)));
     const x = el('button', '', '×');
     x.title = `Remove ${i.name}`;
     x.onclick = async () => { renderCart(await api('/cart/items', 'POST', { dish_id: i.dish_id, quantity: 0, mode: 'set' })); $('#confirm').hidden = true; };
@@ -92,6 +92,12 @@ function renderCart(c) {
   const t = el('div', 'row total');
   t.append(el('span', '', 'Total'), el('span', '', money(c.total)));
   box.append(t);
+  const left = user.budget - c.total;
+  box.append(el('p','muted', money(Math.abs(left)) + (left < 0 ? ' above your budget' : ' left in your budget')));
+  const meter = el('progress');
+  meter.max = user.budget; meter.value = c.total;
+  meter.setAttribute('aria-label','Budget used');
+  box.append(meter);
 }
 
 const STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
@@ -115,7 +121,7 @@ async function renderOrders() {
   }
 }
 
-async function send(message) {
+async function send(message, selection) {
   if (sending || !message.trim()) return;
   sending = true; $('#send').textContent = 'Thinking…'; $('#send').disabled = true; $('#confirm').hidden = true;
   bubble('user', message);
@@ -140,7 +146,7 @@ async function send(message) {
     else if (event === 'error') bubble('system', data.message);
   };
   try {
-    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }) });
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, selection }) });
     if (!res.ok) throw new Error((await res.json()).error.message);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
@@ -167,27 +173,6 @@ async function send(message) {
 
 $('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#text'); if (!sending) { send(t.value); t.value = ''; } };
 for (const b of document.querySelectorAll('[data-say]')) b.onclick = () => send(b.dataset.say);
-async function refreshSuggestions() {
-  const current = user;
-  $('#location').textContent = current.city + '  ·  ' + money(current.budget) + ' budget';
-  const box = $('#chips');
-  box.replaceChildren();
-  try {
-    const { restaurants } = await api('/restaurants?limit=12&max_price=' + current.budget);
-    if (current !== user) return;
-    const seen = new Set();
-    for (const r of restaurants) {
-      if (seen.has(r.cuisine)) continue;
-      seen.add(r.cuisine);
-      const d = r.matching_dishes[0];
-      const button = el('button', '', d.name + ' · ' + money(d.price));
-      button.onclick = () => send('Add one ' + d.name + ' from ' + r.name);
-      box.append(button);
-      if (seen.size === 3) break;
-    }
-  } catch { /* Manual chat remains available if menu suggestions fail. */ }
-}
-
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!Speech) $('#mic').hidden = true;
 else $('#mic').onclick = () => {
