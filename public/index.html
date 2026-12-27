@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="auth" hidden>
+  <form id="authForm" class="card">
+    <h1>Twiggy <span>Genie</span></h1>
+    <p>Say what you feel like eating. Nothing is ordered until you say yes.</p>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Password<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+    <div id="signupFields" hidden></div>
+    <button class="primary" id="authSubmit">Log in</button>
+    <button type="button" class="link" id="authSwitch">New here? Create an account</button>
+    <p class="error" id="authError"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <strong>Twiggy <span>Genie</span></strong>
+    <span id="who"></span>
+    <nav>
+      <button id="profileBtn">Profile</button>
+      <button id="resetBtn">New chat</button>
+      <button id="logoutBtn">Log out</button>
+    </nav>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div id="chips"></div>
+      <div id="confirm" hidden><button class="primary" data-say="yes">Yes, place it</button><button data-say="no">No</button></div>
+      <form id="composer">
+        <button type="button" id="mic" title="Speak your order">🎙</button>
+        <input id="text" placeholder="Something spicy under ₹300, no peanuts…" autocomplete="off" maxlength="1000">
+        <button class="primary" id="send">Send</button>
+      </form>
+      <label class="speak"><input type="checkbox" id="speak"> Read replies aloud</label>
+    </section>
+    <aside>
+      <h2>Cart</h2>
+      <div id="cart"></div>
+      <h2>Orders</h2>
+      <div id="orders"></div>
+    </aside>
+  </main>
+  <dialog id="profile">
+    <form id="profileForm" method="dialog"><h2>Profile</h2><div id="profileFields"></div>
+      <p class="error" id="profileError"></p>
+      <button class="primary" value="save">Save</button> <button type="button" id="closeProfile">Close</button>
+    </form>
+    <hr>
+    <h3>Use Twiggy in Claude, Cursor or MCP Inspector</h3>
+    <p>MCP URL: <code id="mcpUrl"></code></p>
+    <button id="tokenBtn">Create my MCP token</button>
+    <code id="mcpToken"></code>
+  </dialog>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
