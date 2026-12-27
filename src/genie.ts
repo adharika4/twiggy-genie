@@ -170,7 +170,7 @@ export async function runTurn(db: DB, llm: Llm | null, user: User, message: stri
 
   let cartChanged = false;
   let preview: any;
-  if (!llm) {
+  const runLocal = async () => {
     const plan = await localPlan(message, (name,args)=>call(name,enforce(name,args)), state.maxTotal, user.budget);
     if (plan === 'preview') cartChanged = true;
     else if (typeof plan === 'string') say(plan);
@@ -180,7 +180,9 @@ export async function runTurn(db: DB, llm: Llm | null, user: User, message: stri
       else if (!edit.data.items.length) say('Your cart is empty.');
       else cartChanged = true;
     }
-  } else try {
+  };
+  if (!llm) await runLocal();
+  else try {
     for (let step = 0; step < 8; step++) {
       const turn = await llm.generate({ system, contents: state.history, tools, onText: say });
       stats.llmCalls++;
@@ -199,10 +201,16 @@ export async function runTurn(db: DB, llm: Llm | null, user: User, message: stri
         responses.parts.push({ functionResponse: { name: c.name, id: c.id, response: res.data } });
       }
       state.history.push(responses);
+      // Once the cart is ready the server renders the authoritative preview.
+      if (preview) break;
     }
   } catch (e) {
-    console.error(e);
-    say('Sorry, the AI service is busy right now. Please send that again in a minute.');
+    console.warn('Gemini turn interrupted');
+    if (!stats.toolCalls.length && !reply) {
+      say('Using local menu search while Gemini is unavailable.\n');
+      await runLocal();
+    } else if (!cartChanged) say('I couldn’t finish this request. Please try again.');
+
   }
 
   // 3. A changed cart is always previewed, whether or not the LLM remembered.
@@ -210,8 +218,9 @@ export async function runTurn(db: DB, llm: Llm | null, user: User, message: stri
     const res = await call('preview_order', enforce('preview_order', {}));
     if (res.ok) preview = res.data;
   }
-  // A follow-up question must not lose an unchanged, still valid preview.
-  if (!preview && pending && !cartChanged) state.pending = pending;
+  // A new restriction must never authorize a previous preview.
+  if (!preview && pending && !cartChanged && !stated.diet && !stated.allergens.length &&
+      !stated.maxTotal && !stated.maxEta) state.pending = pending;
   if (preview) {
     state.pending = { confirmation_id: preview.confirmation_id, total: preview.total, highValueAsked: false };
     const lines = preview.items.map((i: any) => `• ${i.quantity} × ${i.name}: ${rupees(i.line_total)}`).join('\n');

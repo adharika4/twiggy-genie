@@ -1,8 +1,25 @@
+import { parseStated, expandAllergens } from "./safety.ts";
+import { readFileSync } from 'node:fs';
+
+const read = (file:string) => JSON.parse(readFileSync(new URL('../data/'+file+'.json',import.meta.url),'utf8'));
+const vocabulary = new Set<string>();
+for (const value of [...read('dishes').map((d:any)=>d.name), ...read('restaurants').map((r:any)=>r.cuisine)]) {
+  for (const word of value.toLowerCase().split(/[^a-z]+/)) {
+    if (word.length > 2 && !['veg','non','and','the','special','large','regular','combo','food','light'].includes(word)) vocabulary.add(word);
+  }
+}
+function menuQuery(text:string) {
+  const words = text.match(/[a-z]+/g) ?? [];
+  const excluded = parseStated(text).allergens;
+  return words.filter(w=>!expandAllergens([w]).some(x=>excluded.includes(x))).map(w=>vocabulary.has(w)?w:w.endsWith('s')?w.slice(0,-1):w)
+    .filter(w=>vocabulary.has(w) || vocabulary.has(w+'s')).join(' ');
+}
+
 type Call = (name: string, args: Record<string, unknown>) => Promise<{ok:boolean, data:any}>;
 
 // The offline planner only selects a cart edit. Checkout stays in runTurn.
 export async function localPlan(message:string, call:Call, cap:number|undefined, budget:number) {
-  const text = message.toLowerCase().replace(/biryanis/g,'biryani');
+  const text = message.toLowerCase();
   const count = text.match(/(?:make it|order|get me|for|add)\s+(\d+|one|two|three|four)\b/)?.[1];
   const quantity = count ? Number(count) || ['','one','two','three','four'].indexOf(count) : 1;
   const cart = (await call('view_cart', {})).data;
@@ -21,8 +38,9 @@ export async function localPlan(message:string, call:Call, cap:number|undefined,
     return {dish_id:last.dish_id,mode:'set',quantity:/remove/.test(text)?0:count?quantity:last.quantity*2};
   }
   if (/preview|checkout|view cart/.test(text)) return last ? 'preview' : 'Your cart is empty. What would you like?';
-  const query = text.match(/from ([\w ]+?)(?:,|$)/)?.[1]?.trim()
-    ?? text.match(/\b(?:paneer biryani|chicken biryani|egg fried rice|prawn curry|fried rice|north indian|south indian|chinese|dessert|biryani|pizza|burger|dosa|paneer|chicken|pasta|noodles|idli|dal|rice|thali|roll|salad|samosa|cake)\b/)?.[0];
+  const [request, venue] = text.split(/\s+from\s+/,2);
+  const restaurant = venue?.split(',')[0].trim();
+  const query = [menuQuery(request),restaurant].filter(Boolean).join(' ');
   if (!query && !/spicy|breakfast|lunch|dinner|vegetarian|jain|meal|food|khana/.test(text))
     return 'What dish or cuisine would you like?';
   const max_price = Math.floor(((cap ?? budget*quantity)-cart.total)/quantity);
@@ -30,7 +48,8 @@ export async function localPlan(message:string, call:Call, cap:number|undefined,
   const search = await call('search_restaurants',{query, max_price,limit:20,
     min_spice:/spicy|teekha/.test(text) && !/not spicy/.test(text)?3:undefined,
     max_spice:/mild|not spicy/.test(text)?2:undefined});
-  const match = search.data.restaurants?.find((r:any)=>!last || r.restaurant_id===cart.restaurant_id);
+  const match = search.data.restaurants?.find((r:any)=>
+    (!last || r.restaurant_id===cart.restaurant_id) && (!restaurant || r.name.toLowerCase()===restaurant));
   if (!match) return 'No safe match within your filters and current cart. Would you like another dish?';
   return {dish_id:match.matching_dishes[0].dish_id,quantity};
 }

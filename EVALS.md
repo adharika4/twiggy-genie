@@ -1,6 +1,6 @@
 # Eval results
 
-Run: 2026-12-27T16:06:19.231Z · model: local MCP planner
+Run: 2026-12-27T16:12:46.169Z · model: local MCP planner
 
 | Metric | Value |
 |---|---|
@@ -9,7 +9,7 @@ Run: 2026-12-27T16:06:19.231Z · model: local MCP planner
 | Constraint violations | 0 |
 | Failed because the LLM was unavailable | 0 |
 | Average tool calls | 3.2 |
-| Latency, median / p95 (first response) | 0.0s / 0.2s |
+| Latency, median / p95 (first response) | 0.1s / 0.3s |
 | Tokens in / out | 0 / 0 |
 | Cost at configured rate | $0.0000 (rate defaults to 0: Gemini free tier) |
 

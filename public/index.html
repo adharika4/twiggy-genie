@@ -8,9 +8,14 @@
 </head>
 <body>
 <section id="auth" hidden>
+  <section class="intro"><b>Twiggy <em>Genie</em></b>
+    <img src="/bowl.svg" alt="">
+    <h1>What are you<br> craving today?</h1>
+    <p>Tell Genie your cravings, budget and dietary needs. Review your meal before you say yes.</p>
+  </section>
   <form id="authForm" class="card">
-    <h1>Twiggy <span>Genie</span></h1>
-    <p>Say what you feel like eating. Nothing is ordered until you say yes.</p>
+    <h1 id="heading">Welcome back</h1>
+    <p>Sign in to pick up where you left off.</p>
     <label>Email<input name="email" type="email" required autocomplete="email"></label>
     <label>Password<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
     <div id="signupFields" hidden></div>
@@ -32,20 +37,21 @@
   </header>
   <main>
     <section id="chat">
+      <div class="banner"><div><small id="location"></small><h1>What sounds good?</h1></div><img src="/bowl.svg" alt=""></div>
       <div id="log" aria-live="polite"></div>
       <div id="chips"></div>
       <div id="confirm" hidden><button class="primary" data-say="yes">Yes, place it</button><button data-say="no">No</button></div>
       <form id="composer">
         <button type="button" id="mic" title="Speak your order">🎙</button>
-        <input id="text" placeholder="Something spicy under ₹300, no peanuts…" autocomplete="off" maxlength="1000">
+        <input aria-label="Message Genie" id="text" placeholder="Something spicy under ₹300, no peanuts…" autocomplete="off" maxlength="1000">
         <button class="primary" id="send">Send</button>
       </form>
       <label class="speak"><input type="checkbox" id="speak"> Read replies aloud</label>
     </section>
     <aside>
-      <h2>Cart</h2>
+      <h2>Your cart</h2>
       <div id="cart"></div>
-      <h2>Orders</h2>
+      <h2>Recent orders</h2>
       <div id="orders"></div>
     </aside>
   </main>

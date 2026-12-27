@@ -47,7 +47,7 @@ The model decides: act when there is a dish, cuisine or clear need; ask one ques
 - **One service** instead of three: one deploy, shared rules. The MCP layer is still separate and Genie goes through it.
 - **Stateless MCP**: a server per request, so restarts do not break clients.
 - **Regex parsing** of stated limits is predictable but not exhaustive (mainly English). The profile is the reliable safety net.
-- **Simulator** derives status from elapsed time, so it survives restarts. Live events are in-process, which assumes one instance.
+- **Simulator** derives status from elapsed time, so persisted orders can catch up after restarts. Live events are in-process, which assumes one instance.
 - **In-memory rate limits**, adequate for a demo.
 
-Without GEMINI_API_KEY, src/local.ts chooses a search and cart edit through the same MCP client. Both planners share preview and confirmation code. The local planner does not use past orders.
+Without GEMINI_API_KEY or on an initial provider failure before any text or tools, src/local.ts chooses a search and cart edit through the same MCP client. Both planners share preview and confirmation code. The local planner does not use past orders.

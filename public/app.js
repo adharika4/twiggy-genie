@@ -29,6 +29,8 @@ function readProfile(form) {
 
 $('#authSwitch').onclick = () => {
   signup = !signup;
+  $('#heading').textContent = signup ? 'Create your account' : 'Welcome back';
+  $('#heading + p').textContent = signup ? 'Choose your food preferences. You can change them later.' : 'Sign in to pick up where you left off.';
   const box = $('#signupFields');
   box.hidden = !signup;
   if (signup) profileFields(box); else box.innerHTML = '';
@@ -50,7 +52,7 @@ function bubble(role, text) {
   n.scrollIntoView({ block: 'nearest' });
   return n;
 }
-function showUser() { $('#who').textContent = `${user.name} · ${user.city} · ${user.diet}${user.allergens.length ? ` · avoids ${user.allergens.join(', ')}` : ''}`; }
+function showUser() { refreshSuggestions(); $('#who').textContent = `${user.name} · ${user.city} · ${user.diet}${user.allergens.length ? ` · avoids ${user.allergens.join(', ')}` : ''}`; }
 
 async function enter(u) {
   user = u;
@@ -58,7 +60,7 @@ async function enter(u) {
   showUser();
   $('#log').replaceChildren();
   const h = await api('/chat');
-  if (!h.messages.length) bubble('model', `Hi ${user.name}! Tell me what you feel like eating. English or Hinglish both work.`);
+  if (!h.messages.length) bubble('model', `Hi ${user.name}! What would you like to eat? I’ll check your preferences and show you the total before you order.`);
   for (const m of h.messages) bubble(m.role, m.text);
   $('#confirm').hidden = !h.pending;
   renderCart(await api('/cart'));
@@ -73,6 +75,7 @@ async function enter(u) {
 }
 
 function renderCart(c) {
+  $('#chips').hidden = c.items.length > 0;
   const box = $('#cart');
   box.replaceChildren();
   if (!c?.items.length) return box.append(el('p', 'muted', 'Your cart is empty.'));
@@ -114,7 +117,7 @@ async function renderOrders() {
 
 async function send(message) {
   if (sending || !message.trim()) return;
-  sending = true; $('#send').disabled = true; $('#confirm').hidden = true;
+  sending = true; $('#send').textContent = 'Thinking…'; $('#send').disabled = true; $('#confirm').hidden = true;
   bubble('user', message);
   let out = null, reply = '', lastTool;
   const handle = (event, data) => {
@@ -158,13 +161,31 @@ async function send(message) {
     await renderOrders();
     if ($('#speak').checked && reply) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(reply.replaceAll('•', '')), { lang: 'en-IN' }));
   } catch (e) { bubble('system', e.message); }
-  sending = false; $('#send').disabled = false;
+  sending = false; $('#send').textContent = 'Send'; $('#send').disabled = false;
+  $('#log').scrollTop = $('#log').scrollHeight;
 }
 
 $('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#text'); if (!sending) { send(t.value); t.value = ''; } };
 for (const b of document.querySelectorAll('[data-say]')) b.onclick = () => send(b.dataset.say);
-for (const s of ['Something spicy under ₹300 in 45 minutes', 'A light lunch', 'A dessert under 150', 'Order my usual']) {
-  const b = el('button', '', s); b.onclick = () => send(s); $('#chips').append(b);
+async function refreshSuggestions() {
+  const current = user;
+  $('#location').textContent = current.city + '  ·  ' + money(current.budget) + ' budget';
+  const box = $('#chips');
+  box.replaceChildren();
+  try {
+    const { restaurants } = await api('/restaurants?limit=12&max_price=' + current.budget);
+    if (current !== user) return;
+    const seen = new Set();
+    for (const r of restaurants) {
+      if (seen.has(r.cuisine)) continue;
+      seen.add(r.cuisine);
+      const d = r.matching_dishes[0];
+      const button = el('button', '', d.name + ' · ' + money(d.price));
+      button.onclick = () => send('Add one ' + d.name + ' from ' + r.name);
+      box.append(button);
+      if (seen.size === 3) break;
+    }
+  } catch { /* Manual chat remains available if menu suggestions fail. */ }
 }
 
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;

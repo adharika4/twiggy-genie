@@ -37,3 +37,15 @@ test('an allergen stated only in chat is enforced even if the model ignores it',
   assert.doesNotMatch(out, /Order preview/);
   await app.stop();
 });
+
+test('provider failure before any tool call uses the menu without placing an order', async () => {
+  const app = await start({ async generate() { throw new Error('timeout'); } });
+  try {
+    const token = await app.token({city:'Bengaluru',diet:'veg'});
+    const result = await say(app.base, token, 'a spicy meal under 500');
+    assert.match(result,/local menu search/);
+    assert.match(result,/Order preview/);
+    await say(app.base, token, 'my budget is under 10');
+    assert.doesNotMatch(await say(app.base, token, 'yes'), /Order placed/);
+  } finally { await app.stop(); }
+});

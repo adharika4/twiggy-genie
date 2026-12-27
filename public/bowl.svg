@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+ <defs>
+  <pattern id="rice" width="28" height="20" patternUnits="userSpaceOnUse"><rect width="28" height="20" fill="#ffe7a4"/><path d="M4 4l6 4m8 5l6-4" stroke="#fff8dd" stroke-width="5" stroke-linecap="round"/></pattern>
+  <g id="leaf"><path d="M0 0Q-8-55 62-46Q56 12 0 0" fill="#79b960"/><path d="M0 0l45-36" stroke="#265340" stroke-width="4"/></g>
+  <g id="egg"><circle r="36" fill="#fffcf0"/><circle r="21" fill="#ffad24"/><path d="M-12 0Q-10-10 0-12" stroke="#ffe695" fill="none" stroke-width="5" stroke-linecap="round"/></g>
+ </defs>
+ <ellipse cx="208" cy="263" rx="142" ry="12" fill="#102e25" opacity=".45"/>
+ <g transform="rotate(-7 200 155)">
+ <path d="M130 85Q101 55 133 29M178 70Q152 43 182 14" stroke="#f5e6ad" fill="none" stroke-width="7" stroke-linecap="round"/>
+ <path d="M230 150L350 28M239 153L377 51" stroke="#ffb669" stroke-width="10" stroke-linecap="round"/>
+ <ellipse cx="195" cy="150" rx="148" ry="55" fill="#fff6df"/>
+ <ellipse cx="195" cy="145" rx="133" ry="47" fill="#d35a29"/>
+ <ellipse cx="155" cy="136" rx="86" ry="52" fill="url(#rice)"/>
+ <use href="#leaf" transform="translate(228 131) rotate(-47)"/><use href="#leaf" transform="translate(233 134) rotate(12)"/>
+ <use href="#egg" x="239" y="137"/>
+ <path d="M97 158Q115 112 149 145T206 141" stroke="#ea522d" fill="none" stroke-width="13" stroke-linecap="round"/>
+ <use href="#leaf" transform="translate(117 157) scale(-.8 .8)"/>
+ <path d="M47 150Q190 219 343 150Q329 235 240 260H150Q61 235 47 150" fill="#ff7744"/>
+ <path d="M55 174Q193 239 335 174" stroke="#ffc379" fill="none" stroke-width="8"/>
+ <path d="M179 223Q195 242 211 223" fill="none" stroke="#213a30" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="158" cy="217" r="6" fill="#213a30"/><circle cx="232" cy="217" r="6" fill="#213a30"/>
+ </g>
+ <path d="M56 26l6 21 20 6-20 6-6 21-6-21-20-6 20-6zm288 157 6 19 17 5-17 5-6 18-5-18-18-5 18-5z" fill="#ffda76"/>
+</svg>

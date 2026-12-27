@@ -44,3 +44,67 @@ dialog { border:1px solid var(--line); border-radius:16px; width:min(440px,94vw)
 code { overflow-wrap:anywhere; background:#f3ece3; padding:2px 5px; border-radius:5px; display:inline-block; margin-top:6px; }
 code:empty { display:none; }
 @media (max-width:800px) { #app { height:auto; min-height:100dvh; } main { display:block; } #chat { height:75dvh; } aside { border-left:0; border-top:1px solid var(--line); } }
+
+/* Shared surfaces */
+:root { --ink:#173c32; --muted:#566b62; --bg:#f7f6ee; --line:#dfe5db; --accent:#be431e; }
+h1, header strong, .intro b {font-family:Georgia,serif;letter-spacing:-.045em}
+button {transition:background .15s,box-shadow .15s;font-weight:500}
+button:hover {background:#fff2dc;box-shadow:0 2px 6px #163a2912}
+button.primary:hover {background:#a83817}
+button:focus-visible,input:focus,select:focus {outline:3px solid #e2a245;outline-offset:2px}
+#auth {min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.intro {position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#153f33;color:#fff8e7;text-align:center;height:100dvh;padding:32px}
+.intro b {font-size:32px}
+.intro em {color:#ffae72}
+.intro img {width:min(88%,430px);max-height:38vh;margin:3vh auto}
+.intro h1 {font-size:clamp(36px,5vw,76px);line-height:1.02}
+.intro p {max-width:380px;color:#e0ebd8;font-size:17px;margin-top:24px}
+.card {width:90%;max-width:460px;padding:36px;border-radius:24px;box-shadow:0 12px 48px #193f3010}
+.card h1 {font-size:36px}
+.card p:not(.error) {color:var(--muted);margin:4px 0 26px}
+.card label {font-weight:600;margin-bottom:16px}
+.card input,.card select {font-weight:400;padding:12px;background:#fcfcf9}
+.error:empty {display:none}
+header {padding:14px 4vw}
+header strong {font-size:28px}
+header button {font-size:14px}
+main {width:min(1360px,100%);margin:0 auto;gap:22px;padding:22px 3vw;grid-template-columns:minmax(0,1fr) minmax(285px,30%)}
+#chat,aside {border:1px solid var(--line);border-radius:22px;background:#fff;padding:22px;min-width:0}
+.banner {background:#174536;color:#fff8e7;display:flex;align-items:center;justify-content:space-between;border-radius:16px;padding:0 4%;margin-bottom:18px}
+.banner img {width:25%;height:clamp(85px,16vh,160px)}
+.banner h1 {font-size:clamp(24px,3vw,42px);line-height:1.2}
+.banner small {color:#ffcb91;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.msg.model {background:#f3f6ef;border:none}
+.msg.user {background:#245845}
+#chips button {border-radius:22px;color:#8d3719;background:#fff6e9;border-color:#f2dac0}
+#chips button:hover {background:#ffe4bf}
+#composer {padding:6px;border:1px solid #c6d2c3;border-radius:16px}
+#text {border:none;min-width:0}
+#mic {border:none;background:var(--bg)}
+.speak {margin-top:10px}
+aside h2 {font: bold 24px Georgia,serif;color:var(--ink);text-transform:none;letter-spacing:-.03em;margin-bottom:16px}
+#cart {padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.total {padding-top:14px;font-size:18px}
+.order {background:#f6f8f2;padding:14px}
+dialog::backdrop {background:#112f2677}
+@media(max-width:800px){
+ #auth {display:block;padding-bottom:20px}
+ .intro {height:auto;position:static;padding:18px;flex-direction:row;justify-content:space-between}
+ .intro img {width:90px;margin:0}
+ .intro p,.intro h1 {display:none}
+ .card {padding:22px;margin:24px auto}
+ main {padding:10px}
+ #chat,aside {padding:12px;border-radius:16px}
+ aside {margin-top:12px}
+ header {gap:6px;padding:8px 14px}
+ header nav {margin:0;width:100%}
+ header button {flex:1;padding:6px}
+ #chat {height:max(590px,80dvh)}
+ #chips {flex-wrap:nowrap;overflow:auto}
+ #chips button {white-space:nowrap}
+ #who {overflow-wrap:anywhere}
+ .banner img {height:74px}
+ .banner small {font-size:10px}
+ #composer {gap:2px}
+ #text {font-size:16px}
+}
