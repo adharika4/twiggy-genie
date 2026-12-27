@@ -4,14 +4,14 @@ Order food from any AI assistant over MCP, or from Twiggy's own chat agent. Buil
 
 One Node/TypeScript service: Commerce API, remote MCP server (`/mcp`), and the Genie web app. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Run locally
+## Run locally with Node 24
 
 ```bash
 npm ci
 cp .env.example .env            # optional Gemini and Postgres settings
 node --env-file=.env --import tsx src/server.ts
 ```
-Open http://localhost:3000. Without `DATABASE_URL` an embedded Postgres (PGlite) is used and seeded on start.
+Open http://localhost:3000. Without `DATABASE_URL` SQLite is used and seeded on start.
 
 ## Test logins
 
@@ -84,6 +84,6 @@ New → Blueprint → select this repo, then set `DATABASE_URL` and `GEMINI_API_
 
 ## Keyless deployment and evaluation
 
-Without a Gemini key, Genie uses a rule-based MCP planner. Try “something spicy under 300”, “make it two”, “something less spicy”, then “yes”. It handles a limited vocabulary and single-item edits. Gemini adds open-ended language support and order-history context. Without DATABASE_URL the demo uses volatile PGlite. Accounts, tokens and orders disappear on restart or free-tier spin-down. Use a test address.
+Without a Gemini key, Genie uses a rule-based MCP planner. Try “something spicy under 900”, “make it two”, “something less spicy”, then “yes”. It handles a limited vocabulary and single-item edits. Gemini adds open-ended language support and order-history context. Without DATABASE_URL the demo uses volatile SQLite. Accounts, tokens and orders disappear on restart or free-tier spin-down. Use a test address.
 
-Local run across all 40 supplied cases yielded 35/40 successes, zero measured constraint violations, 3.2 average traced tool calls, 0.1 s median and p95 first-turn latency and $0 model cost. See EVALS.md for misses. The evaluator checks cart and confirmation outcomes and selected safety constraints, not every semantic preference. Some requests have no local match, including paneer biryani in Pune and Spice House 7. Genie asks for an alternative instead of silently substituting.
+Local run across all 40 supplied cases yielded 35/40 successes, zero measured constraint violations, 3.2 average traced tool calls, under 0.05 s median and 0.2 s p95 first-turn latency and $0 model cost. See EVALS.md for misses. The evaluator checks cart and confirmation outcomes and selected safety constraints, not every semantic preference. Some requests have no local match, including paneer biryani in Pune and Spice House 7. Genie asks for an alternative instead of silently substituting.

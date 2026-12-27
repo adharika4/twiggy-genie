@@ -29,7 +29,7 @@ test('the model cannot order, and ordering waits for yes (twice above Rs 2000)',
 test('an allergen stated only in chat is enforced even if the model ignores it', async () => {
   const turns = [] as any[];
   const app = await start(scripted(turns));
-  const [d] = await app.db.query(`SELECT d.id FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.city='Bengaluru' AND r.is_open AND d.allergens ? 'soy' LIMIT 1`);
+  const [d] = await app.db.query(`SELECT d.id FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.city='Bengaluru' AND r.is_open AND CAST(d.allergens AS TEXT) LIKE '%soy%' LIMIT 1`);
   turns.push(callTool('add_to_cart', { dish_id: d.id }), [{ text: 'ok' }]);
   const token = await app.token({ city: 'Bengaluru' });
   const out = await say(app.base, token, 'chinese food, I am allergic to soy');

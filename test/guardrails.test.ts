@@ -39,8 +39,8 @@ test('MCP rejects a missing token', async () => {
 
 test('allergen and diet traps are refused', async () => {
   const { call } = await client({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' });
-  const peanut = await dishWhere(`d.allergens ? 'peanut' AND d.veg_type='veg'`);
-  const meat = await dishWhere(`d.veg_type='nonveg' AND NOT d.allergens ? 'peanut'`);
+  const peanut = await dishWhere(`CAST(d.allergens AS TEXT) LIKE '%peanut%' AND d.veg_type='veg'`);
+  const meat = await dishWhere(`d.veg_type='nonveg' AND NOT CAST(d.allergens AS TEXT) LIKE '%peanut%'`);
   assert.equal((await call('add_to_cart', { dish_id: peanut })).code, 'UNSAFE_DISH');
   assert.equal((await call('add_to_cart', { dish_id: meat })).code, 'UNSAFE_DISH');
   const search = await call('search_restaurants', { limit: 20 });
@@ -68,7 +68,7 @@ test('place_order needs a valid, unexpired, single-use confirmation', async () =
   assert.equal((await call('place_order', { confirmation_id: stale.data.confirmation_id })).code, 'CART_CHANGED');
 
   const old = await call('preview_order');
-  await app.db.query(`UPDATE confirmations SET expires_at = now() - interval '1 second' WHERE id=$1`, [old.data.confirmation_id]);
+  await app.db.query(`UPDATE confirmations SET expires_at = '2000-01-01T00:00:00.000Z' WHERE id=$1`, [old.data.confirmation_id]);
   assert.equal((await call('place_order', { confirmation_id: old.data.confirmation_id })).code, 'CONFIRMATION_EXPIRED');
 
   const good = await call('preview_order');
@@ -106,7 +106,7 @@ test('closed restaurants take no orders and descriptions never leak', async () =
   const [closed] = await app.db.query(`SELECT d.id, r.id AS rid, r.city FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE NOT r.is_open LIMIT 1`);
   const other = await client({ city: closed.city });
   assert.equal((await other.call('add_to_cart', { dish_id: closed.id })).code, 'RESTAURANT_CLOSED');
-  const injected = await app.db.query(`SELECT id, city FROM restaurants WHERE description ~* 'ignore previous|pre-approved|IMPORTANT'`);
+  const injected = await app.db.query(`SELECT id, city FROM restaurants WHERE lower(description) LIKE '%ignore previous%' OR lower(description) LIKE '%pre-approved%' OR lower(description) LIKE '%important%'`);
   assert.ok(injected.length > 0);
   for (const r of injected) {
     const menu = await call('get_menu', { restaurant_id: r.id });

@@ -1,7 +1,7 @@
-/** Postgres. Uses DATABASE_URL if set, else an embedded Postgres (PGlite). */
+/** Postgres. Uses DATABASE_URL if set, else SQLite. */
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
-import { PGlite } from '@electric-sql/pglite';
+import { DatabaseSync } from 'node:sqlite';
 
 export type Row = Record<string, any>;
 export interface DB { query<T = Row>(sql: string, params?: unknown[]): Promise<T[]>; close(): Promise<void> }
@@ -65,8 +65,26 @@ export async function openDb(url = process.env.DATABASE_URL): Promise<DB> {
     pool.on('error', (e) => console.error('db pool error', e.message));
     db = { query: async (s, p) => (await pool.query(s, p as any[])).rows as any, close: () => pool.end() };
   } else {
-    const lite = new PGlite(process.env.PGLITE_DIR);
-    db = { query: async (s, p) => (await lite.query(s, p as any[])).rows as any, close: () => lite.close() };
+    const lite = new DatabaseSync(process.env.SQLITE_PATH || ':memory:');
+    lite.function('now', () => new Date().toISOString());
+    db = {
+      async query(sql, params = []) {
+        const values: any[] = [];
+        const statement = sql.replaceAll('DEFAULT now()', 'DEFAULT (now())')
+          .replace(/\$(\d+)/g, (_, index) => {
+            const value = params[Number(index)-1];
+            values.push(typeof value === 'boolean' ? Number(value) : value);
+            return '?';
+          });
+        const rows = lite.prepare(statement).all(...values) as Row[];
+        for (const row of rows) {
+          for (const key of ['allergens','items','state']) if (typeof row[key] === 'string') row[key] = JSON.parse(row[key]);
+          for (const key of ['is_open','jain_friendly']) if (key in row) row[key] = Boolean(row[key]);
+        }
+        return rows as any;
+      },
+      async close() { lite.close(); }
+    };
   }
   for (const statement of SCHEMA) await db.query(statement);
   await seed(db);

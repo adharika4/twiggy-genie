@@ -12,7 +12,7 @@ flowchart LR
     Sim[Order simulator] --> Commerce
   end
   Genie <--> LLM[Gemini API]
-  Commerce --> DB[(Postgres)]
+  Commerce --> DB[(SQLite or Postgres)]
 ```
 
 | File | Role |
