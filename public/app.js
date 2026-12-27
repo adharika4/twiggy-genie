@@ -141,7 +141,7 @@ async function send(message, selection) {
       lastTool.classList.toggle('bad', !data.ok);
       lastTool.append(el('pre', '', JSON.stringify(data.data, null, 1)));
       if (data.ok && ['add_to_cart', 'view_cart'].includes(data.name)) renderCart(data.data);
-    } else if (event === 'pending') $('#confirm').hidden = false;
+    }
     else if (event === 'cart') renderCart(data);
     else if (event === 'error') bubble('system', data.message);
   };
@@ -163,8 +163,8 @@ async function send(message, selection) {
       }
     }
     const h = await api('/chat');
-    $('#confirm').hidden = !h.pending;
     await renderOrders();
+    $('#confirm').hidden = !h.pending;
     if ($('#speak').checked && reply) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(reply.replaceAll('•', '')), { lang: 'en-IN' }));
   } catch (e) { bubble('system', e.message); }
   sending = false; $('#send').textContent = 'Send'; $('#send').disabled = false;
