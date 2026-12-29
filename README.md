@@ -1,8 +1,14 @@
 # Twiggy Genie
 
+## 🍽️ [Live Demo — Open Twiggy Genie](https://twiggy-genie-5gpk.onrender.com/)
+
+**Demo URL** · <https://twiggy-genie-5gpk.onrender.com/>
+
+The free Render instance can take about a minute to wake up. If you see a 502 error, wait a minute and refresh this same link. [Check service health](https://twiggy-genie-5gpk.onrender.com/healthz)
+
 Find a meal, change your mind and track your order in one conversation. Genie searches 3,000 dishes from 120 restaurants across six Indian cities.
 
-**[Open Twiggy Genie](https://twiggy-genie-5gpk.onrender.com)** · [Architecture](ARCHITECTURE.md) · [Evaluation report](EVALS.md) · [Mobile view](docs/mobile.png)
+[Architecture](ARCHITECTURE.md) · [Evaluation report](EVALS.md) · [Mobile view](docs/mobile.png)
 
 ![Personalized dish recommendations in Genie](docs/home.png)
 
